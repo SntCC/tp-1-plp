@@ -22,18 +22,57 @@ data Expr
   | Div Expr Expr
   deriving (Show, Eq)
 
--- recrExpr :: ... anotar el tipo ...
-recrExpr = error "COMPLETAR EJERCICIO 7"
 
--- foldExpr :: ... anotar el tipo ...
-foldExpr = error "COMPLETAR EJERCICIO 7"
+{-
+RECORDATORIO:
+Definamos una función foldAB que abstraiga el esquema de
+recursión estructural sobre árboles binarios.
 
+foldAB :: b -> (b -> a -> b -> b) -> AB a -> b
+foldAB cNil cBin Nil = cNil
+foldAB cNil cBin (Bin i r d) =
+  cBin (foldAB cNil cBin i) r (foldAB cNil cBin d)
+-}  
+
+
+--          cb const,    cb rango,       suma,              resta,           mult,            div
+foldExpr :: (Float -> b) -> (Float -> Float -> b) -> (b -> b -> b) -> (b -> b -> b) -> (b -> b -> b) -> (b -> b -> b) -> Expr -> b
+foldr casoConst casoRango casoSuma casoResta casoMult casoDiv expr = 
+  case expr of
+    Const f -> casoConst f
+    Rango f1 f2 -> casoRango f1 f2
+    Suma expr1 expr2 -> casoSuma (rec expr1) (rec expr2)
+    Resta expr1 expr2 -> casoResta (rec expr1) (rec expr2)
+    Mul expr1 expr2 -> casoMult (rec expr1) (rec expr2)
+    Div expr1 expr2 -> casoDiv (rec expr1) (rec expr2)
+  where rec = foldr casoConst casoRango casoSuma casoResta casoMult casoDiv
+
+{-lgtm-}
+-- WHAT THE FUCK IS THIS SHIT
+recExpr :: (Float -> b) -> (Float -> Float -> b) -> (Expr -> b -> Expr -> b -> b) -> (Expr -> b -> Expr -> b -> b) -> (Expr -> b -> Expr -> b -> b) -> (Expr -> b -> Expr -> b -> b) -> Expr -> b
+recExpr casoConst casoRango casoSuma casoResta casoMult casoDiv expr = 
+  case expr of
+    Const f -> casoConst f
+    Rango f1 f2 -> casoRango f1 f2
+    Suma expr1 expr2 -> casoSuma expr1 (rec expr1) expr2 (rec expr2)
+    Resta expr1 expr2 -> casoResta expr1 (rec expr1) expr2 (rec expr2)
+    Mul expr1 expr2 -> casoMult expr1 (rec expr1) expr2 (rec expr2)
+    Div expr1 expr2 -> casoDiv expr1 (rec expr1) expr2 (rec expr2)
+  where rec = recExpr casoConst casoRango casoSuma casoResta casoMult casoDiv
+{-lgtm-}
+
+
+-- recordatorio: type G a = Gen -> (a, Gen)
 -- | Evaluar expresiones dado un generador de números aleatorios
 eval :: Expr -> G Float
-eval = error "COMPLETAR EJERCICIO 8"
+eval expr = foldExpr 
+
+--  dameUno (1, 5) genFijo -> (3.0, gen)
+--  dameUno (1, 5) (genNormalConSemilla 0) -> (2.7980492,<Gen>) ...
 
 -- | @armarHistograma m n f g@ arma un histograma con @m@ casilleros
 -- a partir del resultado de tomar @n@ muestras de @f@ usando el generador @g@.
+
 armarHistograma :: Int -> Int -> G Float -> G Histograma
 armarHistograma m n f g = error "COMPLETAR EJERCICIO 9"
 
